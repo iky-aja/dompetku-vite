@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DompetIsun - Catat Keuangan</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Toast Notification -->
+    <div id="toast">Notifikasi</div>
+
+    <!-- Modal Logout -->
+    <div id="logout-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>Konfirmasi Keluar</h3>
+            <p>Yakin pengen keluar dari akun kamu?</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="hideLogoutModal()">Batal</button>
+                <button class="btn btn-danger" onclick="confirmLogout()">Lanjut</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Riwayat (FITUR PERIODE + TANGGAL) -->
+    <div id="history-modal" class="modal-overlay">
+        <div class="modal-content history-modal-content">
+            <h3 id="history-title">Riwayat</h3>
+            
+            <!-- 1. TAB PILIHAN -->
+            <div class="history-tabs">
+                <button class="tab-btn active" onclick="filterHistory('7days')">7 Hari</button>
+                <button class="tab-btn" onclick="filterHistory('30days')">30 Hari</button>
+                <button class="tab-btn" onclick="renderMonths()">Periode</button>
+            </div>
+
+            <!-- 2. GRID BULAN -->
+            <div id="month-selector" class="month-grid hidden"></div>
+
+            <!-- 3. GRID TANGGAL -->
+            <div id="date-selector" class="date-grid hidden">
+                <!-- Tombol tanggal 1-31 akan muncul di sini via JS -->
+            </div>
+
+            <!-- 4. TOTAL -->
+            <div id="period-total-display" class="period-total-box-top">Total: Rp 0</div>
+
+            <!-- 5. LIST RIWAYAT -->
+            <ul id="history-list" class="history-list"></ul>
+            
+            <!-- 6. TOMBOL TUTUP -->
+            <button class="btn btn-secondary" onclick="closeHistoryModal()" style="margin-top: 15px;">Tutup</button>
+        </div>
+    </div>
+
+    <!-- VIEW 1: AUTH (LOGIN / REGISTER) -->
+    <div id="auth-view" class="container">
+        <div id="login-form" class="auth-card text-center">
+            <div class="auth-header">
+                <h1>DOMPET ISUN</h1>
+                <p>Welcome to Dompetisun!</p>
+            </div>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <input type="email" id="login-email" placeholder="Email Anda" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="login-pass" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Masuk</button>
+            </form>
+            <div class="switch-auth">
+                Belum punya akun? <a href="javascript:void(0)" onclick="toggleAuth('register')">Daftar sekarang</a>
+            </div>
+        </div>
+
+        <div id="register-form" class="auth-card text-center hidden">
+            <div class="auth-header">
+                <h1>Daftar</h1>
+                <p>Buat akun baru untuk mulai mencatat</p>
+            </div>
+            <form onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <input type="text" id="reg-name" placeholder="Nama Lengkap" required>
+                </div>
+                <div class="form-group">
+                    <input type="email" id="reg-email" placeholder="Email Anda" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="reg-pass" placeholder="Buat Password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Daftar</button>
+            </form>
+            <div class="switch-auth">
+                Sudah punya akun? <a href="javascript:void(0)" onclick="toggleAuth('login')">Masuk disini</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW 2: DASHBOARD (APLIKASI UTAMA) -->
+    <div id="app-view" class="container hidden">
+        <header>
+            <div>
+                <h1>Dompetisun</h1>
+                <div class="user-info">Halo, <span id="user-name-display">User</span></div>
+            </div>
+            <button class="btn btn-logout" onclick="showLogoutModal()">Keluar</button>
+        </header>
+
+        <!-- Balance Card -->
+        <section class="balance-card">
+            <h3>Saldo Anda</h3>
+            <div class="amount" id="balance">Rp 0</div>
+            <div class="summary-container">
+                <div class="summary-item inc" onclick="showHistoryModal('income')" style="cursor: pointer;">
+                    <h4>Pemasukan</h4>
+                    <p id="money-plus">+Rp 0</p>
+                </div>
+                <div class="summary-item exp" onclick="showHistoryModal('expense')" style="cursor: pointer;">
+                    <h4>Pengeluaran</h4>
+                    <p id="money-minus">-Rp 0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Add Transaction -->
+        <section class="content-card">
+            <h3>Transaksi Baru</h3>
+            <form onsubmit="addTransaction(event)">
+                <div class="form-group">
+                    <input type="text" id="text" placeholder="Keterangan (e.g. Jajan marlong setengah)" required>
+                </div>
+                <div class="form-group">
+                    <input type="number" id="amount" placeholder="Nominal (Rp)" required>
+                </div>
+                <div class="form-group">
+                    <select id="type">
+                        <option value="income">Pemasukan (+)</option>
+                        <option value="expense">Pengeluaran (-)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Tambah Transaksi</button>
+            </form>
+        </section>
+
+        <!-- History -->
+        <section class="content-card">
+            <h3>Riwayat Transaksi</h3>
+            <ul id="list" class="transaction-list"></ul>
+        </section>
+    </div>
+    
+    <!-- MODAL TENTANG -->
+    <div id="about-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>Tentang DompetIsun</h3>
+            <p>DompetIsun adalah aplikasi pencatat keuangan pribadi sederhana yang dibangun untuk membantu Anda mengatur pemasukan dan pengeluaran.</p>
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="closeAboutModal()">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KEBIJAKAN (PRIVACY) -->
+    <div id="privacy-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>Kebijakan Privasi</h3>
+            <p>Aplikasi ini berjalan sepenuh di browser Anda (Client-Side). Semua data transaksi disimpan secara lokal di memori browser Anda (LocalStorage) dan tidak dikirim ke server manapun.</p>
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="closePrivacyModal()">Saya Mengerti</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KONTAK -->
+<div id="contact-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3>Hubungi Kami</h3>
+        <p>Ada saran, pertanyaan, atau menemukan bug? Kami senang mendengar dari Anda!</p>
+        
+        <div class="contact-methods">
+            <!-- Opsi Email -->
+            <a href="mailto:rizkiherdiansyah1945@gmail.com" target="_blank" class="contact-method-link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 5L2 7"></path></svg>
+                <div class="contact-info">
+                    <strong>Kirim Email</strong>
+                    <span>rizkiherdiansyah1945@gmail.com</span>
+                </div>
+            </a>
+
+            <!-- Opsi Media Sosial -->
+            <div class="social-links">
+                <p>Atau temukan kami di:</p>
+                <div class="social-icons">
+                    <!-- Ikon GitHub -->
+                    <a href="https://github.com/rizkiherdiansyah1945" target="_blank" rel="noopener noreferrer" class="social-icon" title="GitHub">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                    </a>
+                    <!-- Ikon LinkedIn (Contoh) -->
+                    <a href="https://www.linkedin.com/in/rizki-herdiansyah/" target="_blank" rel="noopener noreferrer" class="social-icon" title="LinkedIn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn btn-primary" onclick="closeContactModal()">Tutup</button>
+        </div>
+    </div>
+</div>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026. rizki herdiansyah, jan lupa mkn</p>
+        <div class="footer-links">
+            <a role="button" tabindex="0" onclick="showAbout()">Tentang</a>
+            <a role="button" tabindex="0" onclick="showPrivacy()">Kebijakan</a>
+            <a role="button" tabindex="0" onclick="showContact()">Kontak</a>
+        </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
