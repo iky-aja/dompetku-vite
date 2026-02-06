@@ -333,8 +333,7 @@ function filterHistory(period) {
             const diff = now - tDate; 
             return diff <= threshold;
         });
-
-        totalDisplay.innerHTML = `Total (${period === '7days' ? '7 Hari' : '30 Hari'}): <br><span style="color:inherit; font-size:1.1rem;">${getTotalString(filteredData)}</span>`;
+        totalDisplay.innerHTML = ` ${period === '7days' ? '7 Hari Terakhir' : '30 Hari Terakhir'} <br><span style="color:inherit; font-size:1.1rem;">${getTotalString(filteredData)}</span>`;
     }
 
     renderHistoryList(filteredData);
@@ -357,7 +356,7 @@ function renderMonths() {
         btn.dataset.monthIndex = i; // Gunakan dataset untuk menyimpan data
         
         if (i === now.getMonth()) {
-            btn.classList.add('active-month');
+            btn.classList.add('active-month'); 
         }
         container.appendChild(btn);
     }
@@ -377,21 +376,24 @@ function renderDates(monthIndex) {
     
     list.innerHTML = '';
     totalDisplay.innerHTML = '';
-
     dateSelector.innerHTML = '';
 
-    // TOMBOL KEMBALI
+    // 🔹 TOMBOL KEMBALI
     const btnBack = document.createElement('button');
     btnBack.classList.add('btn-back-month');
     btnBack.innerText = '⬅ Kembali ke Bulan';
     dateSelector.appendChild(btnBack);
 
-    // LOOP TANGGAL (1 - 31)
-    for (let i = 1; i <= 31; i++) {
+    // 🔹 HITUNG JUMLAH HARI BULAN (TAHUN 2026)
+    const year = new Date().getFullYear();
+    const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+
+    // 🔹 LOOP SESUAI JUMLAH HARI ASLI
+    for (let day = 1; day <= daysInMonth; day++) {
         const btn = document.createElement('button');
         btn.classList.add('date-btn');
-        btn.innerText = i;
-        btn.dataset.day = i; // Gunakan dataset
+        btn.innerText = day;
+        btn.dataset.day = day;
         dateSelector.appendChild(btn);
     }
 }
@@ -409,7 +411,7 @@ function selectDate(day, monthIndex) {
     });
 
     const totalDisplay = document.getElementById('period-total-display');
-    totalDisplay.innerHTML = `Total (${day} ${monthName}): <br><span style="color:inherit; font-size:1.1rem;">${getTotalString(filteredData)}</span>`;
+    totalDisplay.innerHTML = ` (${day} ${monthName}): <br><span style="color:inherit; font-size:1.1rem;">${getTotalString(filteredData)}</span>`;
 
     renderHistoryList(filteredData);
 }

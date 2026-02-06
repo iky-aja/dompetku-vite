@@ -31,8 +31,8 @@
             
             <!-- 1. TAB PILIHAN -->
             <div class="history-tabs">
-                <button class="tab-btn active" onclick="filterHistory('7days')">7 Hari</button>
-                <button class="tab-btn" onclick="filterHistory('30days')">30 Hari</button>
+                <button class="tab-btn active" onclick="filterHistory('7days')">7 Hari terakhir</button>
+                <button class="tab-btn" onclick="filterHistory('30days')">30 Hari terakhir</button>
                 <button class="tab-btn" onclick="renderMonths()">Periode</button>
             </div>
 
@@ -43,7 +43,6 @@
             <div id="date-selector" class="date-grid hidden">
                 <!-- Tombol tanggal 1-31 akan muncul di sini via JS -->
             </div>
-
             <!-- 4. TOTAL -->
             <div id="period-total-display" class="period-total-box-top">Total: Rp 0</div>
 
@@ -182,13 +181,14 @@
         
         <div class="contact-methods">
             <!-- Opsi Email -->
-            <a href="mailto:rizkiherdiansyah1945@gmail.com" target="_blank" class="contact-method-link">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 5L2 7"></path></svg>
-                <div class="contact-info">
-                    <strong>Kirim Email</strong>
-                    <span>rizkiherdiansyah1945@gmail.com</span>
-                </div>
+           <a href="mailto:rizkiherdiansyah1945@gmail.com" target="_blank" class="contact-method-link">
+            <img src="email.png" width="24" height="24" alt="Email Icon">
+            <div class="contact-info">
+               <strong>Kirim Email</strong>
+                <span>rizkiherdiansyah1945@gmail.com</span>
+            </div>
             </a>
+
 
             <!-- Opsi Media Sosial -->
             <div class="social-links">
@@ -214,13 +214,15 @@
 
     <!-- FOOTER -->
     <footer>
-        <p>&copy; 2026. rizki herdiansyah, jan lupa mkn</p>
+        <p>&copy; 2026. Sabar adalah kunci
+             buat dapetin hasil yang "mantep"</p>
         <div class="footer-links">
             <a role="button" tabindex="0" onclick="showAbout()">Tentang</a>
             <a role="button" tabindex="0" onclick="showPrivacy()">Kebijakan</a>
             <a role="button" tabindex="0" onclick="showContact()">Kontak</a>
         </div>
     </footer>
+
 
     <script type="module" src="/src/main.js"></script>
 </body>
